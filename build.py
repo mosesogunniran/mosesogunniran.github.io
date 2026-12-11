@@ -1389,15 +1389,18 @@ def build(cv_path: Path = CV_PATH, out_dir: Path = DIST) -> Path:
     name = cv["contact"]["name"]
     NAME_RE = name_regex(name)
     cv_file = re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-") + "-CV.docx"
+    # A version tag in the link makes browsers and online viewers (e.g. Office for the web,
+    # which caches by URL) fetch the new CV whenever it changes.
+    cv_href = f"{cv_file}?v={hashlib.sha1(cv_path.read_bytes()).hexdigest()[:10]}"
     desc = tagline(cv)
 
     pages = {
-        "index": ("Home", render_home(cv, cv_file)),
+        "index": ("Home", render_home(cv, cv_href)),
         "about": ("About", render_about(cv)),
         "research": ("Research", render_research(cv)),
         "teaching": ("Teaching", render_teaching(cv)),
         "service": ("Service", render_service(cv)),
-        "cv": ("CV", render_cv(cv, cv_file)),
+        "cv": ("CV", render_cv(cv, cv_href)),
         "contact": ("Contact", render_contact(cv)),
     }
 
